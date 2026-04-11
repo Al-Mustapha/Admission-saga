@@ -34,25 +34,23 @@ public class SagaController {
         saga.setState(SagaState.VALIDATE_APPLICATION);
         saga.setStatus(SagaStatus.IN_PROGRESS);
         saga.setCreatedAt(LocalDateTime.now());
-
         repo.save(saga);
         orchestrator.process(saga.getId());
-
         return saga;
     }
 
     @GetMapping("/{id}")
-    public AdmissionSaga get(Long id) {
+    public AdmissionSaga get(@PathVariable("id") Long id) {
         return repo.findById(id).orElseThrow();
     }
 
     @GetMapping("/{id}/events")
-    public List<SagaEventLog> events(Long id) {
+    public List<SagaEventLog> events(@PathVariable("id") Long id) {
         return eventRepo.findBySagaId(id);
     }
 
     @PostMapping("/{id}/override")
-    public String override(Long id) {
+    public String override(@PathVariable("id") Long id) {
         var saga = repo.findById(id).orElseThrow();
         saga.setState(SagaState.COMPENSATING);
         repo.save(saga);
